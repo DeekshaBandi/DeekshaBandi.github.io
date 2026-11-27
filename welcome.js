@@ -515,10 +515,12 @@ if (location.protocol !== 'chrome-extension:') {
   const statsAt = md.indexOf('\n\n<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px');
   // Browser extension links, shown under the carousel
   const soon = (name) => `<span style="display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px dashed rgba(128,128,128,.55);font-size:14px;font-weight:600;opacity:.75">${name}</span>`;
+  const store = (href, label, bg) => `<a href="${href}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:${bg};color:#fff;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13a2 2 0 1 0 0-4H18V6a2 2 0 0 0-2-2h-3V2.6a2 2 0 1 0-4 0V4H6a2 2 0 0 0-2 2v3h1.4a2 2 0 1 1 0 4H4v3a2 2 0 0 0 2 2h3v-1.4a2 2 0 1 1 4 0V18h3a2 2 0 0 0 2-2v-3z"/></svg>${label}</a>`;
   const stores = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:18px 0 6px">'
     + '<span style="font-size:14px;font-weight:700;opacity:.8">Get the extension:</span>'
-    + '<a href="https://chromewebstore.google.com/detail/markdown-diagram-viewer/mnegccoocoiojjkegdihcnaigoebegpc" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#8b3dff,#19c3ff);color:#fff;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(139,61,255,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13a2 2 0 1 0 0-4H18V6a2 2 0 0 0-2-2h-3V2.6a2 2 0 1 0-4 0V4H6a2 2 0 0 0-2 2v3h1.4a2 2 0 1 1 0 4H4v3a2 2 0 0 0 2 2h3v-1.4a2 2 0 1 1 4 0V18h3a2 2 0 0 0 2-2v-3z"/></svg>Add to Chrome — free</a>'
-    + soon('Edge · coming soon') + soon('Firefox · coming soon') + soon('More browsers · planned')
+    + store('https://chromewebstore.google.com/detail/markdown-diagram-viewer/mnegccoocoiojjkegdihcnaigoebegpc', 'Add to Chrome — free', 'linear-gradient(135deg,#8b3dff,#19c3ff)')
+    + store('https://microsoftedge.microsoft.com/addons/detail/markdown-diagram-viewer/kcjaifoehmkjgmpjelgnocbcmcnjkdnh', 'Get it for Edge — free', 'linear-gradient(135deg,#0c59a4,#2fc5a8)')
+    + soon('Firefox · coming soon') + soon('More browsers · planned')
     + '</div>';
   window.WELCOME_MD = md.slice(0, statsAt) + '\n\n' + stores + '\n\n' + compare + md.slice(statsAt);
 }

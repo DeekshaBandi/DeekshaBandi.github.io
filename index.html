@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Write and preview Markdown with Mermaid, D2 and Graphviz diagrams and KaTeX math. 14 themes, one-click PDF export. Renders locally. No data collected or sent.">
-<meta name="keywords" content="markdown viewer, markdown editor, mermaid, d2, graphviz, katex, diagrams as code, live preview, pdf export, offline, chrome extension">
+<meta name="description" content="MD Viewer: a free Markdown viewer and editor. Preview .md files with Mermaid, D2 and Graphviz diagrams and KaTeX math. 14 themes, one-click PDF export. Renders locally. No data collected or sent.">
+<meta name="keywords" content="md viewer, md file viewer, markdown viewer, markdown editor, mermaid, d2, graphviz, katex, diagrams as code, live preview, pdf export, offline, chrome extension, edge extension">
 <meta name="author" content="BANDIS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://deekshabandi.github.io/">
@@ -12,15 +12,15 @@
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#8b3dff">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Markdown & Diagram Viewer">
-<meta property="og:title" content="Markdown & Diagram Viewer — Write. Diagram. Ship.">
+<meta property="og:site_name" content="MD Viewer">
+<meta property="og:title" content="MD Viewer: Markdown & Diagram Viewer">
 <meta property="og:description" content="Live Markdown preview with Mermaid, D2, Graphviz and math. 14 themes, PDF export. Renders locally; no data collected.">
 <meta property="og:image" content="https://deekshabandi.github.io/icons/icon128.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Markdown & Diagram Viewer — Write. Diagram. Ship.">
+<meta name="twitter:title" content="MD Viewer: Markdown & Diagram Viewer">
 <meta name="twitter:description" content="Live Markdown preview with Mermaid, D2, Graphviz and math. 14 themes, PDF export. Renders locally; no data collected.">
 <meta name="twitter:image" content="https://deekshabandi.github.io/icons/icon128.png">
-<title>Markdown & Diagram Viewer</title>
+<title>MD Viewer: Markdown & Diagram Viewer</title>
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
 <link rel="stylesheet" href="lib/katex/katex.min.css">
@@ -76,6 +76,10 @@
   #rail.inline #pvMenu { left:auto; right:0; top:calc(100% + 8px); }
   .sidebar-header:has(#rail.inline) { overflow:visible; position:relative; z-index:5; }
   #fileName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Keep the file name readable in a narrow editor: buttons tighten before the name disappears */
+  .sidebar-header:has(#rail.inline) #fileName { flex:1 1 90px; min-width:min(90px, 30%); }
+  #rail.inline { gap:2px; flex-shrink:1; min-width:0; }
+  #rail.inline .icon-btn { flex-shrink:1; min-width:28px; width:34px; }
   body:has(#sidebar.collapsed) #rail { cursor:var(--expand-cursor, e-resize); }
   body:has(#sidebar.collapsed) #toggleBtn, body:has(#sidebar.collapsed) .rail-sep { display:none; }
   #rail .icon-btn, #pvMenu { cursor:default; }
@@ -275,6 +279,7 @@
   body.file-drop::after { content:'Drop to open'; position:fixed; inset:12px; z-index:999; display:grid; place-items:center; font-size:20px; font-weight:600; color:var(--text); background:color-mix(in srgb, var(--panel-solid) 82%, transparent); border:2px dashed var(--accent); border-radius:16px; pointer-events:none; }
   @media print { #appNotice { display:none !important; } }
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "MD Viewer: Markdown & Diagram Viewer", "alternateName": ["MD Viewer", "Markdown & Diagram Viewer"], "url": "https://deekshabandi.github.io/", "image": "https://deekshabandi.github.io/icons/icon512.png", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux, ChromeOS", "description": "Free Markdown viewer and editor with Mermaid, D2 and Graphviz diagrams, KaTeX math, 14 themes and PDF export. Renders locally.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "BANDIS"}, "sameAs": ["https://chromewebstore.google.com/detail/mnegccoocoiojjkegdihcnaigoebegpc", "https://microsoftedge.microsoft.com/addons/detail/kcjaifoehmkjgmpjelgnocbcmcnjkdnh"]}</script>
 </head>
 <body>
 

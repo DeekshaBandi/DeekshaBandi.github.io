@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Markdown & Diagram Viewer",
-  "short_name": "Markdown Viewer",
+  "name": "MD Viewer: Markdown & Diagram Viewer",
+  "short_name": "MD Viewer",
   "description": "View and edit Markdown with Mermaid, D2 and Graphviz diagrams and LaTeX math. Renders locally.",
   "start_url": "./",
   "scope": "./",
