@@ -263,7 +263,13 @@
     #preview { padding:0 !important; overflow:visible !important; animation:none !important; font-size:12pt; }
     .mermaid-container { break-inside:avoid; overflow:visible !important; box-shadow:none !important; cursor:default; }
     .dg-stage { transform:none !important; }
-    pre, table, blockquote { break-inside:avoid; }
+    /* Short blocks stay whole; tables and code may split across pages (rows stay whole, table headers repeat)
+       so a long table starts right under its heading instead of leaving the first page empty */
+    blockquote { break-inside:avoid; }
+    pre, table { break-inside:auto; }
+    tr, img, .katex-display { break-inside:avoid; }
+    thead { display:table-header-group; }
+    h1, h2, h3, h4, h5, h6 { break-after:avoid; break-inside:avoid; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
   /* Mermaid/D2 attach temporary measuring nodes to <body>; keep them out of the flex layout */

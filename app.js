@@ -702,7 +702,10 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
   }
   editor.addEventListener('input', updateStats);
 
+  let helpStash = null;
+  const unsaved = () => dirty || !!helpStash?.dirty;  // includes edits kept aside while Help is open
   function loadText(text, name, handle = null, base = null) {
+    if (helpStash) { helpStash = null; helpBtn.title = helpTitle; }
     docBase = base;
     fileName.textContent = name;
     editor.value = text;
@@ -769,7 +772,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveFile(); }
   });
-  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
   // Opening through a file handle lets Save write back to the same file
   document.querySelector('label[for="fileInput"]').addEventListener('click', async (e) => {
     if (!window.showOpenFilePicker) return;
@@ -933,10 +936,33 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
 
   // Proportional scroll sync between the editor and the preview
   const syncBtn = document.getElementById('syncBtn');
-  document.getElementById('helpBtn').addEventListener('click', () => {
+  // Help opens in place of the document; the document (with any unsaved edits) is kept so it can be restored
+  const helpBtn = document.getElementById('helpBtn');
+  const helpTitle = helpBtn.title;
+  function closeHelp() {
+    const s = helpStash;
+    if (!s) return;
+    document.getElementById('appNotice')?.remove();
+    loadText(s.text, s.name, s.handle, s.base);
+    if (s.dirty) {
+      original = s.original; setDirty(true);
+      try { localStorage.setItem('mdDraft', JSON.stringify({ text: s.text, name: s.name })); } catch {}
+    }
+    pdfBtn.disabled = s.pdfDisabled;
+    requestAnimationFrame(() => { previewScroller.scrollTop = s.top; });
+  }
+  helpBtn.addEventListener('click', () => {
     if (!window.WELCOME_MD) return;
-    if (dirty && !confirm('Open the Help guide? Your unsaved edits will be replaced.')) return;
+    if (helpStash) { closeHelp(); return; }
+    const cur = fileName.textContent.trim();
+    const stash = { text: editor.value, name: cur, handle: fileHandle, base: docBase, dirty, original, pdfDisabled: pdfBtn.disabled, top: previewScroller.scrollTop };
     loadText(window.HELP_MD || window.WELCOME_MD, 'Help.md');
+    helpStash = stash;
+    // loadText clears the recovery draft; keep it while the edits only live in memory
+    if (stash.dirty) try { localStorage.setItem('mdDraft', JSON.stringify({ text: stash.text, name: stash.name })); } catch {}
+    const label = stash.name && stash.name !== 'No file selected' ? stash.name : 'your document';
+    helpBtn.title = `Back to ${label}`;
+    showNotice('Viewing Help.', [{ label: `Back to ${label}`, run: closeHelp }]);
   });
   document.getElementById('clearBtn').addEventListener('click', () => {
     if (editor.value && !confirm('Clear all contents? This cannot be undone.')) return;
@@ -1015,7 +1041,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
     let url;
     try { url = rawUrl(input); if (!/^https?:$/.test(new URL(url).protocol)) throw new Error(); }
     catch { showNotice('Enter a full web address, starting with https://'); return; }
-    if (dirty && !confirm('Open this document? Your unsaved edits will be replaced.')) return;
+    if (unsaved() && !confirm('Open this document? Your unsaved edits will be replaced.')) return;
     let res;
     try { res = await fetch(url); }
     catch { showNotice('Could not open that address. The site may not let other pages read its files. Try its raw file link, or download the file and use Open.'); return; }
@@ -1110,7 +1136,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
   // Files arriving by drag and drop or from the operating system's "Open with"
   async function openLocalFile(file, handle = null) {
     if (!/\.(md|markdown|mdown|mkd|txt)$/i.test(file.name)) { showNotice(`${file.name} is not a Markdown file.`); return; }
-    if (dirty && !confirm(`Replace your unsaved edits with ${file.name}?`)) return;
+    if (unsaved() && !confirm(`Replace your unsaved edits with ${file.name}?`)) return;
     try { loadText(await file.text(), file.name, handle); }
     catch { showNotice(`Could not read ${file.name}.`); }
   }
