@@ -827,6 +827,72 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
     setTimeout(() => window.print(), 100);
   });
 
+  // Export HTML: one standalone file that looks like the preview (theme, diagrams as SVG, math fonts embedded)
+  const htmlBtn = document.getElementById('htmlBtn');
+  const syncHtmlBtn = () => { htmlBtn.disabled = pdfBtn.disabled; htmlBtn.title = pdfBtn.disabled ? 'Open a file to enable HTML export' : 'Export as HTML'; };
+  new MutationObserver(syncHtmlBtn).observe(pdfBtn, { attributes: true, attributeFilter: ['disabled'] });
+  syncHtmlBtn();
+  const toDataUrl = async (url) => {
+    const blob = await (await fetch(url)).blob();
+    return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = fail; r.readAsDataURL(blob); });
+  };
+  async function katexCss() {
+    let css = await (await fetch('lib/katex/katex.min.css')).text();
+    const fonts = [...new Set(css.match(/fonts\/[\w-]+\.woff2/g) || [])];
+    for (const f of fonts) { try { css = css.split(f).join(await toDataUrl('lib/katex/' + f)); } catch {} }
+    // Only the embedded woff2 files are kept; other formats would point at files the export doesn't have
+    return css.replace(/,\s*url\(fonts\/[^)]+\)\s*format\("(?:woff|truetype)"\)/g, '');
+  }
+  htmlBtn.addEventListener('click', async () => {
+    htmlBtn.disabled = true;
+    try {
+      await renderPending();
+      const page = preview.cloneNode(true);
+      page.querySelectorAll('.dg-tools, .cz-btn, .cz-dots').forEach((n) => n.remove());
+      page.querySelectorAll('.pending').forEach((n) => n.classList.remove('pending'));
+      page.querySelectorAll('.dg-stage').forEach((n) => { n.style.transform = ''; });
+      // Relative images and links point at the source file's folder; make them absolute so they still resolve
+      page.querySelectorAll('img[src]').forEach((n, i) => { const live = preview.querySelectorAll('img[src]')[i]; if (live && !live.src.startsWith('data:')) n.setAttribute('src', live.src); });
+      page.querySelectorAll('a[href]').forEach((n) => { const h = n.getAttribute('href'); if (h && !h.startsWith('#') && docBase) try { n.setAttribute('href', new URL(h, docBase).href); } catch {} });
+      const appCss = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+      const mathCss = page.querySelector('.katex') ? await katexCss() : '';
+      const raw = fileName.textContent.trim();
+      const name = raw && raw !== 'No file selected' ? raw.replace(/\.[^.]+$/, '') : 'document';
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const pv = document.body.dataset.pv ? ` data-pv="${esc(document.body.dataset.pv)}"` : '';
+      const doc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="MD Viewer">
+<title>${esc(name)}</title>
+<style>${mathCss}</style>
+<style>${appCss}</style>
+<style>
+  html, body { height:auto !important; overflow:visible !important; display:block !important; }
+  body { padding:24px 16px !important; background:var(--panel-solid) !important; }
+  #preview-wrapper { display:block !important; max-width:960px; margin:0 auto !important; height:auto !important; overflow:visible !important; }
+  #preview { height:auto !important; overflow:visible !important; animation:none !important; }
+  .mermaid-container { cursor:default !important; }
+  @media print { body { padding:0 !important; } #preview-wrapper { box-shadow:none !important; border:none !important; } }
+</style>
+</head>
+<body class="${esc(document.body.className.replace(/\b(no-anim|file-drop)\b/g, '').trim())}"${pv}>
+<main id="preview-wrapper"><article id="preview">${page.innerHTML}</article></main>
+</body>
+</html>
+`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+      a.download = name + '.html';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    } catch (err) {
+      showNotice('Could not export HTML: ' + (err && err.message || err));
+    } finally { syncHtmlBtn(); }
+  });
+
   function setThemeUI(dark) { document.body.classList.toggle('dark', dark); }
   const pvMenu = document.getElementById('pvMenu');
   const rail = document.getElementById('rail');
