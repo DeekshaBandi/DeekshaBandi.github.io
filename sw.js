@@ -1,5 +1,5 @@
 // Network first, so visitors always get the latest site; the cached copy is only for offline use.
-const CACHE = 'md-viewer-2.0.3';
+const CACHE = 'md-viewer-2.0.4';
 const APP_FILES = ['./', 'index.html', 'app.js', 'welcome.js', 'd2-sandbox.html', 'd2-sandbox.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon32.png', 'icons/icon192.png', 'icons/icon512.png',
   'lib/purify.min.js', 'lib/marked.min.js', 'lib/editor.bundle.js', 'lib/highlight.min.js', 'lib/mermaid.min.js', 'lib/mermaid-elk.js',

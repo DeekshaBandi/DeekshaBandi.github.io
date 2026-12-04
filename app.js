@@ -716,7 +716,6 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
     fileHandle = handle;
     setDirty(false);
     sidebar.style.width = '';
-    if (sidebar.classList.contains('collapsed')) setCollapsed(false);
   }
 
   // Save back to the opened file (File System Access API); falls back to Save As / download
@@ -882,7 +881,9 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePv(); });
 
   // Collapse / Expand Sidebar
-  function setCollapsed(c) {
+  // remember = true for the user's own show/hide actions, so reading mode survives a reload
+  function setCollapsed(c, remember = false) {
+    if (remember) try { localStorage.setItem('mdPaneCollapsed', c ? '1' : '0'); } catch {}
     sidebar.classList.toggle('collapsed', c);
     resizer.classList.toggle('collapsed', c);
     if (c) document.body.insertBefore(rail, sidebar); else sidebar.querySelector('.sidebar-header').appendChild(rail);
@@ -890,8 +891,10 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
     toggleBtn.innerHTML = c ? ICONS.panelShow : ICONS.panelHide;
     toggleBtn.title = toggleBtn.ariaLabel = c ? 'Show source pane' : 'Hide source pane';
   }
-  setCollapsed(false);
-  toggleBtn.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('collapsed')));
+  let paneCollapsed = false;
+  try { paneCollapsed = localStorage.getItem('mdPaneCollapsed') === '1'; } catch {}
+  setCollapsed(paneCollapsed);
+  toggleBtn.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('collapsed'), true));
   // With the source hidden, clicking anywhere on the rail (not on a button or menu) restores it
   // ...and dragging it to the right pulls the source pane back out, then resizes it like the divider
   // composedPath survives the icon being swapped out of the DOM mid-click
@@ -906,7 +909,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
     if (!railPress || Math.abs(e.clientX - railPress.x) < 5) return;
     railPress = null;
     suppressRailClick = true;
-    setCollapsed(false);
+    setCollapsed(false, true);
     isDragging = true;
     resizer.classList.add('dragging');
     document.body.style.userSelect = 'none';
@@ -914,7 +917,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
   document.addEventListener('mouseup', () => { railPress = null; });
   document.getElementById('rail').addEventListener('click', (e) => {
     if (suppressRailClick) { suppressRailClick = false; return; }
-    if (sidebar.classList.contains('collapsed') && !onControl(e)) setCollapsed(false);
+    if (sidebar.classList.contains('collapsed') && !onControl(e)) setCollapsed(false, true);
   });
 
 
@@ -1072,7 +1075,7 @@ document.getElementById('devYear').textContent = new Date().getFullYear();
       resizer.classList.remove('dragging');
       document.body.style.userSelect = '';
       sidebar.style.width = '';
-      setCollapsed(true);
+      setCollapsed(true, true);
       return;
     }
     const newWidth = (e.clientX / window.innerWidth) * 100;
